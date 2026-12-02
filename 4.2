@@ -1,0 +1,72 @@
+
+# Quadratic Programming using Kuhn-Tucker Conditions
+
+import numpy as np
+
+# Objective Function:
+# Minimize Z = x1^2 + x2^2
+
+# Constraints:
+# x1 + x2 >= 4
+# 2x1 + x2 >= 5
+# x1, x2 >= 0
+
+# Lagrangian:
+# L = x1^2 + x2^2
+#     + lambda1(4 - x1 - x2)
+#     + lambda2(5 - 2x1 - x2)
+
+# At the optimum, first constraint is active
+# Second constraint is inactive, so lambda2 = 0
+
+# KKT equations:
+# 2x1 - lambda1 - 2lambda2 = 0
+# 2x2 - lambda1 - lambda2 = 0
+# x1 + x2 = 4
+# lambda2 = 0
+
+# Coefficient matrix
+A = np.array([
+    [2, 0, -1],
+    [0, 2, -1],
+    [1, 1, 0]
+], dtype=float)
+
+# Right-hand side
+B = np.array([0, 0, 4], dtype=float)
+
+# Solve simultaneous equations
+solution = np.linalg.solve(A, B)
+
+x1 = solution[0]
+x2 = solution[1]
+lambda1 = solution[2]
+
+# Calculate objective function
+Z = x1**2 + x2**2
+
+# Calculate constraint values
+c1 = x1 + x2
+c2 = 2*x1 + x2
+
+# Display results
+print("Optimal Solution using KKT Conditions")
+
+print("x1 =", round(x1, 4))
+print("x2 =", round(x2, 4))
+
+print("\nLagrange Multipliers:")
+print("Lambda 1 =", round(lambda1, 4))
+print("Lambda 2 = 0")
+
+print("\nMinimum Value of Z =", round(Z, 4))
+
+# Verify constraints
+print("\nConstraint Verification:")
+print("x1 + x2 =", round(c1, 4), ">= 4")
+print("2x1 + x2 =", round(c2, 4), ">= 5")
+
+if x1 >= 0 and x2 >= 0 and c1 >= 4 and c2 >= 5:
+    print("\nAll constraints are satisfied.")
+else:
+    print("\nConstraints are not satisfied.")
