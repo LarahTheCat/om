@@ -1,0 +1,83 @@
+
+# Practical 3.4: EOQ and Quantity Discount
+
+# Given values
+orders = 8
+old_quantity = 200
+ordering_cost = 500
+unit_price = 400
+carrying_rate = 0.40
+
+# Calculate annual demand
+demand = orders * old_quantity
+
+# STEP 1: Existing Ordering Policy
+
+old_holding_cost = unit_price * carrying_rate
+
+old_ordering_cost = (demand / old_quantity) * ordering_cost
+
+old_inventory_cost = (old_quantity / 2) * old_holding_cost
+
+old_purchase_cost = demand * unit_price
+
+old_total_cost = (
+    old_ordering_cost +
+    old_inventory_cost +
+    old_purchase_cost
+)
+
+print("EXISTING ORDERING POLICY")
+print("Annual Demand:", demand, "units")
+print("Order Quantity:", old_quantity, "units")
+print("Annual Ordering Cost: Rs.", old_ordering_cost)
+print("Annual Holding Cost: Rs.", old_inventory_cost)
+print("Annual Purchase Cost: Rs.", old_purchase_cost)
+print("Total Annual Cost: Rs.", old_total_cost)
+
+
+# STEP 2: New Ordering Policy with 10% Discount
+
+new_quantity = 500
+discount = 0.10
+
+new_price = unit_price * (1 - discount)
+
+new_holding_cost = new_price * carrying_rate
+
+new_ordering_cost = (demand / new_quantity) * ordering_cost
+
+new_inventory_cost = (new_quantity / 2) * new_holding_cost
+
+new_purchase_cost = demand * new_price
+
+new_total_cost = (
+    new_ordering_cost +
+    new_inventory_cost +
+    new_purchase_cost
+)
+
+print("\nNEW ORDERING POLICY")
+print("Order Quantity:", new_quantity, "units")
+print("Discounted Price: Rs.", new_price)
+print("Annual Ordering Cost: Rs.", new_ordering_cost)
+print("Annual Holding Cost: Rs.", new_inventory_cost)
+print("Annual Purchase Cost: Rs.", new_purchase_cost)
+print("Total Annual Cost: Rs.", new_total_cost)
+
+
+# STEP 3: Compare Both Policies
+
+savings = old_total_cost - new_total_cost
+
+print("\nCOST COMPARISON")
+print("Existing Total Cost: Rs.", old_total_cost)
+print("New Total Cost: Rs.", new_total_cost)
+print("Annual Savings: Rs.", savings)
+
+if savings > 0:
+    print("\nDecision: Purchase Manager is justified.")
+    print("The new policy reduces the company's annual cost.")
+else:
+    print("\nDecision: Purchase Manager is not justified.")
+    print("The new policy increases the company's annual cost.")
