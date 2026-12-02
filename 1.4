@@ -1,0 +1,188 @@
+#1.4: Job Assignment
+
+# Typist details
+typists = ['A', 'B', 'C', 'D', 'E']
+rates = [5, 6, 3, 4, 4]
+speeds = [12, 14, 8, 10, 11]
+
+# Job details
+jobs = ['P', 'Q', 'R', 'S', 'T']
+pages = [199, 175, 145, 298, 178]
+
+n = len(typists)
+
+# Calculate original cost matrix
+cost = []
+
+for i in range(n):
+    row = []
+
+    for j in range(n):
+        # Round up the working hours
+        hours = (pages[j] + speeds[i] - 1) // speeds[i]
+        row.append(hours * rates[i])
+    cost.append(row)
+
+# Function to display a matrix
+def display_matrix(matrix, title):
+
+    print("\n" + title)
+    print("-" * 55)
+
+    print(f"{'Typist':<10}", end="")
+
+    for job in jobs:
+        print(f"{job:>8}", end="")
+    print()
+
+    for i in range(n):
+        print(f"{typists[i]:<10}", end="")
+        for j in range(n):
+            print(f"{matrix[i][j]:>8}", end="")
+
+        print()
+
+
+# Display original cost matrix
+display_matrix(cost, "Original Cost Matrix (Rs.)")
+
+# STEP 1: Row Reduction
+
+row_reduced = [row[:] for row in cost]
+
+for i in range(n):
+    minimum = min(row_reduced[i])
+    for j in range(n):
+        row_reduced[i][j] -= minimum
+
+display_matrix(row_reduced, "After Row Reduction")
+
+# STEP 2: Column Reduction
+
+reduced = [row[:] for row in row_reduced]
+
+for j in range(n):
+    minimum = min(reduced[i][j] for i in range(n))
+    for i in range(n):
+        reduced[i][j] -= minimum
+
+display_matrix(reduced, "After Column Reduction")
+
+# STEP 3: Find independent zeros
+
+def find_matching(matrix):
+    column_match = [-1] * n
+
+    def assign(row, visited):
+        for col in range(n):
+            if matrix[row][col] == 0 and not visited[col]:
+                visited[col] = True
+
+                if (column_match[col] == -1 or
+                    assign(column_match[col], visited)):
+                    column_match[col] = row
+                    return True
+
+        return False
+
+    for row in range(n):
+        assign(row, [False] * n)
+
+    row_match = [-1] * n
+
+    for col in range(n):
+        if column_match[col] != -1:
+            row_match[column_match[col]] = col
+
+    count = sum(1 for col in row_match if col != -1)
+
+    return row_match, column_match, count
+
+# STEP 4: Find minimum lines covering all zeros
+
+def find_cover(matrix, row_match, column_match):
+
+    marked_rows = {i for i in range(n) if row_match[i] == -1}
+    marked_cols = set()
+
+    changed = True
+
+    while changed:
+        changed = False
+
+        for i in list(marked_rows):
+            for j in range(n):
+                if matrix[i][j] == 0 and row_match[i] != j:
+                    if j not in marked_cols:
+                        marked_cols.add(j)
+                        changed = True
+
+        for j in list(marked_cols):
+            i = column_match[j]
+
+            if i != -1 and i not in marked_rows:
+                marked_rows.add(i)
+                changed = True
+
+    covered_rows = set(range(n)) - marked_rows
+
+    covered_cols = marked_cols
+
+    return marked_rows, marked_cols, covered_rows, covered_cols
+
+# STEP 5: Repeat Hungarian adjustments
+
+iteration = 1
+
+while True:
+    row_match, column_match, count = find_matching(reduced)
+
+    print("\nNumber of independent zeros =", count)
+
+    if count == n:
+
+        print("A complete assignment is possible.")
+        break
+
+    marked_rows, marked_cols, covered_rows, covered_cols = (
+        find_cover(reduced, row_match, column_match)
+    )
+
+    # Find smallest uncovered value
+    minimum = min(
+        reduced[i][j]
+        for i in marked_rows
+        for j in range(n)
+        if j not in marked_cols
+    )
+
+    print("Minimum uncovered value =", minimum)
+
+    # Adjust the matrix
+    for i in range(n):
+
+        for j in range(n):
+
+            if i in marked_rows and j not in marked_cols:
+                reduced[i][j] -= minimum
+
+            elif i in covered_rows and j in covered_cols:
+                reduced[i][j] += minimum
+    display_matrix(reduced, f"After Hungarian Adjustment {iteration}")
+    iteration += 1
+
+# STEP 6: Display optimal assignment
+
+print("\nOptimal Assignment")
+print("-" * 55)
+print(f"{'Typist':<12}{'Job':<12}{'Cost (Rs.)':>15}")
+total_cost = 0
+
+for i in range(n):
+    j = row_match[i]
+    assigned_cost = cost[i][j]
+    total_cost += assigned_cost
+    print(f"{typists[i]:<12}{jobs[j]:<12}{assigned_cost:>15}")
+
+print("-" * 39)
+print(f"{'Minimum Total Cost':<24}{total_cost:>15}")
