@@ -1,0 +1,137 @@
+#Graphical Method
+
+
+import matplotlib.pyplot as plt
+from itertools import combinations
+from math import atan2
+
+# Objective function
+def solveZ(x, y):
+    return 280000 - 150*x - 100*y
+
+print("Objective Function: Max Z = 280000 - 150x - 100y")
+
+# Constraint boundary equations: ax + by = c
+constraints = [
+    (1, 0, 20),     # x = 20
+    (1, 0, 60),     # x = 60
+    (0, 1, 70),     # y = 70
+    (0, 1, 140),    # y = 140
+    (1, 1, 140),    # x + y = 140
+    (1, 1, 120)     # x + y = 120
+]
+
+# Check whether a point satisfies all constraints
+def is_feasible(x, y):
+    return (x >= 20 and x <= 60 and
+            y >= 70 and y <= 140 and
+            x + y <= 140 and
+            x + y >= 120)
+
+# Find intersection points of constraint equations
+corner_points = []
+
+for line1, line2 in combinations(constraints, 2):
+
+    a1, b1, c1 = line1
+    a2, b2, c2 = line2
+
+    # Calculate determinant
+    D = a1*b2 - a2*b1
+
+    # Ignore parallel lines
+    if D == 0:
+        continue
+
+    # Calculate intersection coordinates
+    x = (c1*b2 - c2*b1) / D
+    y = (a1*c2 - a2*c1) / D
+
+    # Check whether intersection is feasible
+    if is_feasible(x, y):
+        point = (round(x, 2), round(y, 2))
+
+        if point not in corner_points:
+            corner_points.append(point)
+
+# Arrange corner points for plotting the feasible region
+cx = sum(p[0] for p in corner_points) / len(corner_points)
+cy = sum(p[1] for p in corner_points) / len(corner_points)
+
+corner_points.sort(key=lambda p: atan2(p[1]-cy, p[0]-cx))
+
+# Calculate objective function at each corner point
+print("\nFeasible Corner Points and Profit:")
+print("----------------------------------")
+
+Z_values = []
+
+for point in corner_points:
+    x, y = point
+    z = 200 - x - y
+    profit = solveZ(x, y)
+
+    Z_values.append(profit)
+
+    print(f"({x}, {y}) | Economy = {z:.0f} | Profit = Rs. {profit:,.0f}")
+
+# Find optimal solution
+index = Z_values.index(max(Z_values))
+optimal_point = corner_points[index]
+
+x_opt, y_opt = optimal_point
+z_opt = 200 - x_opt - y_opt
+
+print("\nOptimal Solution:")
+print("-----------------")
+print("Deluxe Packages   :", int(x_opt))
+print("Standard Packages :", int(y_opt))
+print("Economy Packages  :", int(z_opt))
+print("Maximum Profit    : Rs.", format(max(Z_values), ","))
+print("-----------------\n")
+
+# Plot constraint boundary lines
+x_values = list(range(10, 71))
+
+plt.figure(figsize=(9, 6))
+
+plt.axvline(20, label="x = 20")
+plt.axvline(60, label="x = 60")
+plt.axhline(70, label="y = 70")
+plt.axhline(140, label="y = 140")
+
+plt.plot(x_values, [140-x for x in x_values],
+         label="x + y = 140")
+
+plt.plot(x_values, [120-x for x in x_values],
+         label="x + y = 120")
+
+# Shade the feasible region
+px = [p[0] for p in corner_points]
+py = [p[1] for p in corner_points]
+
+plt.fill(px, py, color="green", alpha=0.25,
+         label="Feasible Region")
+
+# Mark corner points
+plt.scatter(px, py, color="black",
+            marker="o", s=60, label="Corner Points")
+
+# Mark optimal solution
+plt.scatter(x_opt, y_opt, marker="*", s=200,
+            color="red", label="Optimal Solution")
+
+plt.annotate(f"({x_opt:.0f}, {y_opt:.0f})",
+             (x_opt, y_opt),
+             xytext=(x_opt+3, y_opt+5),
+             arrowprops=dict(arrowstyle="->"))
+
+plt.xlabel("Deluxe Packages (x)")
+plt.ylabel("Standard Packages (y)")
+plt.title("Graphical Solution of LPP")
+
+plt.xlim(10, 70)
+plt.ylim(60, 150)
+plt.grid()
+plt.legend()
+plt.show()
