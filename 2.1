@@ -1,0 +1,57 @@
+
+# Practical 2.1: Game Theory (Maximin and Minimax Method)
+
+# Payoff matrix for Player A
+# Positive value = Player A receives money
+# Negative value = Player A pays money
+
+payoff = [
+    [-1,  6],
+    [ 2,  4],
+    [-2, -6]
+]
+
+# Display the payoff matrix
+print("Payoff Matrix:")
+for row in payoff:
+    print(row)
+
+# Find the minimum value of each row (Player A)
+row_min = []
+
+for row in payoff:
+    row_min.append(min(row))
+
+# Find the maximum value of each column (Player B)
+col_max = []
+
+for j in range(2):
+    values = []
+    for i in range(3):
+        values.append(payoff[i][j])
+    col_max.append(max(values))
+
+# Calculate Maximin and Minimax
+maximin = max(row_min)
+minimax = min(col_max)
+
+print("\nRow Minimums:", row_min)
+print("Column Maximums:", col_max)
+
+print("\nMaximin Value:", maximin)
+print("Minimax Value:", minimax)
+
+# Check for saddle point
+if maximin == minimax:
+    print("\nSaddle Point Exists!")
+    print("Value of the Game:", maximin)
+
+    # Find optimal strategies
+    for i in range(3):
+        for j in range(2):
+            if payoff[i][j] == maximin:
+                print("Player A should choose: A", i + 1, sep="")
+                print("Player B should choose: B", j + 1, sep="")
+else:
+    print("\nNo Saddle Point Exists.")
+    print("Mixed strategy solution is required.")`
