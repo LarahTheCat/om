@@ -1,0 +1,60 @@
+
+# Practical 3.1: Queuing Theory (M/M/1 Model)
+
+# Given values
+arrival_rate = 8       # Customers arriving per hour
+service_rate = 12      # Customers served per hour
+
+# Calculate utilization
+rho = arrival_rate / service_rate
+
+# (a) Average number of customers waiting
+Lq = (arrival_rate ** 2) / (
+    service_rate * (service_rate - arrival_rate)
+)
+
+# (b) Average waiting time in minutes
+Wq = (Lq / arrival_rate) * 60
+
+print("Initial System:")
+print("Average number of customers waiting:", round(Lq, 2))
+print("Average waiting time:", round(Wq, 2), "minutes")
+
+
+# (c) Install computer system
+new_service_rate = 60 / 3   # 3 minutes per customer
+
+# New average waiting time
+new_Lq = (arrival_rate ** 2) / (
+    new_service_rate * (new_service_rate - arrival_rate)
+)
+
+new_Wq = (new_Lq / arrival_rate) * 60
+
+print("\nAfter Installing Computer System:")
+print("New service rate:", new_service_rate, "customers/hour")
+print("Average number of customers waiting:", round(new_Lq, 2))
+print("Average waiting time:", round(new_Wq, 2), "minutes")
+
+
+# Calculate daily waiting cost
+working_hours = 8
+customers_per_day = arrival_rate * working_hours
+
+cost_per_minute = 0.12   # 12 paise
+
+old_waiting_cost = customers_per_day * Wq * cost_per_minute
+new_waiting_cost = customers_per_day * new_Wq * cost_per_minute
+
+savings = old_waiting_cost - new_waiting_cost
+
+print("\nDaily Cost Comparison:")
+print("Customers per day:", customers_per_day)
+print("Old waiting cost: Rs.", round(old_waiting_cost, 2))
+print("New waiting cost: Rs.", round(new_waiting_cost, 2))
+print("Daily savings: Rs.", round(savings, 2))
+
+if savings > 0:
+    print("\nThe computer system reduces waiting costs.")
+else:
+    print("\nThe computer system does not reduce waiting costs.")
